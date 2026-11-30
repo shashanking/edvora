@@ -7,6 +7,7 @@ export const blog = defineType({
     groups: [
         { name: "content", title: "Content", default: true },
         { name: "seo", title: "SEO" },
+        { name: "cta", title: "WhatsApp CTA" },
     ],
     fields: [
         defineField({
@@ -132,6 +133,32 @@ export const blog = defineType({
             initialValue: false,
             description:
                 "Turn on to keep this post out of Google. Also excludes it from the sitemap.",
+        }),
+
+        // ---- WhatsApp CTA group ----
+        defineField({
+            name: "ctaMessage",
+            title: "CTA message",
+            type: "text",
+            rows: 2,
+            group: "cta",
+            description:
+                "Shown in the highlighted WhatsApp box at the end of this post. Leave empty to use the site default (\"Want a free English practice sheet for your child?\").",
+        }),
+        defineField({
+            name: "ctaButtonText",
+            title: "Button text",
+            type: "string",
+            group: "cta",
+            description: "Leave empty to use the default (\"Chat on WhatsApp\").",
+        }),
+        defineField({
+            name: "ctaWhatsappNumber",
+            title: "WhatsApp number",
+            type: "string",
+            group: "cta",
+            description:
+                "Digits only, with country code, e.g. 919330388153. Leave empty to use the site default number.",
         }),
     ],
     orderings: [

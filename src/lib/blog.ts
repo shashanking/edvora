@@ -24,6 +24,9 @@ export type BlogPost = BlogListItem & {
   noIndex?: boolean;
   keyTakeaway?: string;
   faqs?: { question: string; answer: string }[];
+  ctaMessage?: string;
+  ctaButtonText?: string;
+  ctaWhatsappNumber?: string;
   // Portable Text blocks.
   content?: unknown[];
 };
@@ -64,7 +67,10 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
     canonicalUrl,
     noIndex,
     keyTakeaway,
-    faqs[]{ question, answer }
+    faqs[]{ question, answer },
+    ctaMessage,
+    ctaButtonText,
+    ctaWhatsappNumber
   }`;
   return (await sanityClient.fetch(query, { slug })) ?? null;
 }

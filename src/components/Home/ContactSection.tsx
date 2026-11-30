@@ -27,7 +27,7 @@ type ContactContent = {
 const subjects = [
   "Phonics",
   "Spoken English",
-  "English for Kids (4-12)",
+  "English Programme for Kids",
   "Math",
   "Science",
   "Business English (Adults)",

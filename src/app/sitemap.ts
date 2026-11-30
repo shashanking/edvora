@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getBlogPosts } from "@/src/lib/blog";
+import { getCoursePageSlugs } from "@/src/lib/coursePage";
 import { absoluteUrl } from "@/src/lib/siteConfig";
 
 export const revalidate = 3600;
@@ -21,7 +22,7 @@ const STATIC_PATHS = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getBlogPosts();
+  const [posts, courseSlugs] = await Promise.all([getBlogPosts(), getCoursePageSlugs()]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
     url: absoluteUrl(path),
@@ -36,5 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...blogEntries];
+  const courseEntries: MetadataRoute.Sitemap = courseSlugs.map((slug) => ({
+    url: absoluteUrl(`/courses/${slug}`),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries, ...courseEntries];
 }

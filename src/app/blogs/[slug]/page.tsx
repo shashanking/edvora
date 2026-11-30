@@ -193,7 +193,11 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <BlogFaqSection faqs={post.faqs} />
 
-        <BlogWhatsAppCta />
+        <BlogWhatsAppCta
+          message={post.ctaMessage}
+          buttonText={post.ctaButtonText}
+          whatsappNumber={post.ctaWhatsappNumber}
+        />
 
         <div className="mt-12 pt-8 border-t border-[#0F3CB4]/15 flex flex-wrap items-center justify-between gap-4">
           <Link

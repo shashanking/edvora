@@ -7,6 +7,7 @@ import { blogFaqItem } from "./blogFaqItem";
 import { blogPage } from "./blogPage";
 import { contact } from "./contact";
 import { course } from "./course";
+import { coursePage } from "./coursePage";
 import { demoCard } from "./demoCard";
 import { FAQ } from "./FAQ";
 import { footer } from "./footer";
@@ -28,6 +29,7 @@ export const schemaTypes = [
     blogFaqItem,
     blogPage,
     course,
+    coursePage,
     contact,
     demoCard,
     FAQ,

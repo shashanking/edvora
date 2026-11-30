@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import type { LandingCourseItem, YoungCourseCategory } from "@/src/lib/course-catalog";
+import { slugify } from "@/src/lib/course-catalog";
 
 const StarIcon = ({ filled }: { filled: boolean }) => (
   <svg width="24" height="25" viewBox="0 0 24 25" fill={filled ? "#EEBF18" : "none"} xmlns="http://www.w3.org/2000/svg">
@@ -11,32 +13,34 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
 
 const CourseCard = ({ item }: { item: LandingCourseItem }) => (
   <div className="bg-white/95 rounded-[24px] border-2 border-[#0F3CB4] p-5 flex flex-col gap-4 w-full max-w-[501px] mx-auto hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 shadow-[0_20px_60px_rgba(15,60,180,0.18)]">
-    {/* Image */}
-    <div className="w-full h-[240px] bg-[#D9E6FF] rounded-[12px] overflow-hidden relative">
-      <img loading="lazy" src={item.image} alt={item.program} className="w-full h-full object-cover" />
-    </div>
+    <Link href={`/courses/${slugify(item.program)}`} className="flex flex-col gap-4 flex-1">
+      {/* Image */}
+      <div className="w-full h-[240px] bg-[#D9E6FF] rounded-[12px] overflow-hidden relative">
+        <img loading="lazy" src={item.image} alt={item.program} className="w-full h-full object-cover" />
+      </div>
 
-    {/* Text Content */}
-    <div className="flex flex-col gap-4 flex-1">
-      <h3 className="text-[#082A6B] font-poppins font-semibold text-[20px] md:text-[24px] leading-[30px]">{item.program}</h3>
-      <p className="text-[#17315F] font-['Nunito_Sans'] font-normal text-[16px] md:text-[18px] leading-[25px]">{item.gain}</p>
+      {/* Text Content */}
+      <div className="flex flex-col gap-4 flex-1">
+        <h3 className="text-[#082A6B] font-poppins font-semibold text-[20px] md:text-[24px] leading-[30px]">{item.program}</h3>
+        <p className="text-[#17315F] font-['Nunito_Sans'] font-normal text-[16px] md:text-[18px] leading-[25px]">{item.gain}</p>
 
-      {/* Duration & Rating */}
-      <div className="flex justify-between items-start">
-        <div className="flex flex-col gap-1">
-          <span className="text-[#0B2F78] font-poppins font-normal text-[12px] leading-[18px]">Duration</span>
-          <span className="text-[#082A6B] font-poppins font-semibold text-[20px] leading-[30px]">{item.duration}</span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[#0B2F78] font-poppins font-normal text-[12px] leading-[18px]">Rating</span>
-          <div className="flex gap-0.5">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <StarIcon key={star} filled={star <= item.rating} />
-            ))}
+        {/* Duration & Rating */}
+        <div className="flex justify-between items-start">
+          <div className="flex flex-col gap-1">
+            <span className="text-[#0B2F78] font-poppins font-normal text-[12px] leading-[18px]">Duration</span>
+            <span className="text-[#082A6B] font-poppins font-semibold text-[20px] leading-[30px]">{item.duration}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-[#0B2F78] font-poppins font-normal text-[12px] leading-[18px]">Rating</span>
+            <div className="flex gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <StarIcon key={star} filled={star <= item.rating} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </Link>
 
     {/* CTA */}
     <a href="#contact" className="w-full h-[50px] bg-[#082A6B] hover:bg-[#0B2F78] text-white font-poppins font-semibold text-[20px] leading-[30px] rounded-[66px] transition-all duration-300 flex items-center justify-center shadow-lg shadow-blue-900/20">

@@ -11,6 +11,17 @@ export type LandingCourseItem = {
   rating: number;
 };
 
+// Matches Sanity's default slug generation closely enough for plain English
+// course titles — used so a course card's /courses/<slug> link lines up with
+// a coursePage doc whose slug was auto-generated from the same title.
+export function slugify(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const YOUNG_FALLBACK_COURSES: Record<YoungCourseCategory, LandingCourseItem[]> = {
   core: [
     { program: "Mathematics", duration: "Flexible", gain: "Master concepts from basic arithmetic to advanced algebra and geometry", image: "./Mathematics.png", rating: 4 },

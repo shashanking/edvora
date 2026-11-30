@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 interface ContactFormData {
-  childName: string;
+  firstName: string;
   phone: string;
   whatsapp: string;
   email: string;
@@ -50,7 +50,7 @@ const FALL_BACK_CONTENT = {
 
 export default function ContactSection() {
   const [formData, setFormData] = useState<ContactFormData>({
-    childName: "",
+    firstName: "",
     phone: "",
     whatsapp: "",
     email: "",
@@ -115,7 +115,7 @@ export default function ContactSection() {
 
       setSuccess(true);
       setFormData({
-        childName: "",
+        firstName: "",
         phone: "",
         whatsapp: "",
         email: "",
@@ -181,8 +181,8 @@ export default function ContactSection() {
               ) : (
                 <form ref={formRef} onSubmit={sendEmail} className="space-y-4 md:space-y-5">
                   <input
-                    name="childName"
-                    value={formData.childName}
+                    name="firstName"
+                    value={formData.firstName}
                     onChange={handleChange}
                     placeholder="Child's Full Name"
                     className="input-field border border-[#D4D4D4] rounded-full outline-none py-2.5 md:py-2 pl-4 md:pl-5 pr-1.5 font-nunito-sans text-xs md:text-sm leading-tight text-[#4D4D4D] w-full"

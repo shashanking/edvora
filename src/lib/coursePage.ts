@@ -4,6 +4,7 @@ export type CoursePage = {
   _id: string;
   title: string;
   slug: string;
+  linkedCourseTitle?: string;
   ageRange?: string;
   imageUrl?: string;
   description?: string;
@@ -18,6 +19,7 @@ const fields = `
   _id,
   title,
   "slug": slug.current,
+  linkedCourseTitle,
   ageRange,
   "imageUrl": image.asset->url,
   description,
@@ -41,5 +43,13 @@ export async function getCoursePage(slug: string): Promise<CoursePage | null> {
 
 export async function getCoursePageSlugs(): Promise<string[]> {
   const query = `*[_type == "coursePage" && defined(slug.current)].slug.current`;
+  return (await sanityClient.fetch(query, {}, { cache: "no-store" })) ?? [];
+}
+
+// Used to resolve each homepage/young-learners/adult-learners course card's
+// link to the right coursePage, by matching linkedCourseTitle against the
+// LMS course title (see course-catalog.ts's resolveCourseSlug()).
+export async function getCourseSlugLinks(): Promise<{ linkedCourseTitle: string; slug: string }[]> {
+  const query = `*[_type == "coursePage" && defined(slug.current) && defined(linkedCourseTitle)]{ linkedCourseTitle, "slug": slug.current }`;
   return (await sanityClient.fetch(query, {}, { cache: "no-store" })) ?? [];
 }

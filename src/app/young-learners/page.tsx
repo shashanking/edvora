@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/src/lib/supabase/server";
 import { buildYoungCourseCatalog, type LmsLandingCourse } from "@/src/lib/course-catalog";
+import { getCourseSlugLinks } from "@/src/lib/coursePage";
 import { sanityClient } from "@/src/lib/sanityClient";
 import { buildMetadata, SEO_PROJECTION, type SeoFields } from "@/src/lib/seo";
 import PageHero from "@/src/components/core/PageHero";
@@ -76,11 +77,12 @@ export default async function YoungLearnersPage() {
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: false })) as { data: LmsLandingCourse[] | null };
 
-  const youngCourses = buildYoungCourseCatalog(data ?? []);
+  const courseSlugLinks = await getCourseSlugLinks();
+  const youngCourses = buildYoungCourseCatalog(data ?? [], courseSlugLinks);
 
   let doc: YoungLearnersDoc | null = null;
   try {
-    doc = await sanityClient.fetch(docQuery);
+    doc = await sanityClient.fetch(docQuery, {}, { cache: "no-store" });
   } catch {
     doc = null;
   }

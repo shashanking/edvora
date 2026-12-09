@@ -1,10 +1,14 @@
 import { defineType, defineField } from "sanity";
 
 // Marketing/detail page for a single subject (Phonics, Math Fundamentals,
-// etc). Linked to a course shown on the homepage/young-learners/adult-
-// learners cards by matching this doc's slug against the card's title,
-// slugified the same way — see src/lib/course-catalog.ts's slugify().
-// If no coursePage matches a course's slug, /courses/[slug] falls back to
+// etc). Attached to a course card on the homepage/young-learners/adult-
+// learners pages via `linkedCourseTitle` — NOT via slug or this doc's own
+// Title, since those are free to be a nicer display name ("Phonics
+// Programme") while the LMS course it's attached to is literally named
+// "PHONICS". The card's link is resolved server-side in page.tsx by
+// matching linkedCourseTitle against the course's title (case/whitespace
+// insensitive), so the actual slug can be anything readable.
+// If no coursePage is linked to a course, /courses/[slug] falls back to
 // that course's own Supabase title/description/duration/rating.
 export const coursePage = defineType({
     name: "coursePage",
@@ -16,11 +20,20 @@ export const coursePage = defineType({
     ],
     fields: [
         defineField({
+            name: "linkedCourseTitle",
+            title: "Linked LMS course",
+            type: "string",
+            group: "content",
+            description:
+                "Must exactly match the course's name as entered in the LMS admin — e.g. \"PHONICS\", \"Math Fundamentals for Kids\". This is what attaches this page to the right homepage card; it does NOT have to match the Title below.",
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
             name: "title",
             title: "Title",
             type: "string",
             group: "content",
-            description: "Must match the course's name shown on its card, e.g. \"Math Fundamentals for Kids\".",
+            description: "Heading shown on the page itself. Can be a nicer display name, e.g. \"Phonics Programme\".",
             validation: (rule) => rule.required(),
         }),
         defineField({
@@ -28,7 +41,7 @@ export const coursePage = defineType({
             title: "Slug",
             type: "slug",
             group: "content",
-            description: "URL path under /courses/. Use \"Generate\" from the title.",
+            description: "URL path under /courses/. Use \"Generate\" from the title — any readable value is fine.",
             options: { source: "title", maxLength: 96 },
             validation: (rule) => rule.required(),
         }),
@@ -105,6 +118,6 @@ export const coursePage = defineType({
         }),
     ],
     preview: {
-        select: { title: "title", subtitle: "ageRange", media: "image" },
+        select: { title: "title", subtitle: "linkedCourseTitle", media: "image" },
     },
 });

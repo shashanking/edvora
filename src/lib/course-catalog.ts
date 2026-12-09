@@ -9,11 +9,11 @@ export type LandingCourseItem = {
   gain: string;
   image: string;
   rating: number;
+  slug: string;
 };
 
-// Matches Sanity's default slug generation closely enough for plain English
-// course titles — used so a course card's /courses/<slug> link lines up with
-// a coursePage doc whose slug was auto-generated from the same title.
+// Used when no coursePage is linked to a course — turns its LMS title into
+// a readable /courses/<slug> URL.
 export function slugify(title: string): string {
   return title
     .toLowerCase()
@@ -22,33 +22,53 @@ export function slugify(title: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+// Forgiving comparison key for matching an LMS course title against a
+// coursePage's linkedCourseTitle — admins retype titles by hand and this
+// has already broken once on a trailing space ("English for Kids ").
+function normalizeTitle(title: string): string {
+  return title.toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+// Resolves the /courses/<slug> a card should link to: the matching
+// coursePage's own slug if one is linked to this course, else a slug
+// generated from the course title itself (handled by the Supabase-only
+// fallback in /courses/[slug]).
+export function resolveCourseSlug(
+  courseTitle: string,
+  courseSlugLinks: { linkedCourseTitle: string; slug: string }[]
+): string {
+  const key = normalizeTitle(courseTitle);
+  const match = courseSlugLinks.find((l) => normalizeTitle(l.linkedCourseTitle) === key);
+  return match?.slug ?? slugify(courseTitle);
+}
+
 export const YOUNG_FALLBACK_COURSES: Record<YoungCourseCategory, LandingCourseItem[]> = {
   core: [
-    { program: "Mathematics", duration: "Flexible", gain: "Master concepts from basic arithmetic to advanced algebra and geometry", image: "./Mathematics.png", rating: 4 },
-    { program: "Science (KS1-KS3)", duration: "Flexible", gain: "Build curiosity across Biology, Chemistry, and Physics", image: "./Image 01.png", rating: 4 },
-    { program: "English Language", duration: "1 year", gain: "Complete grammar, vocabulary, reading, and comprehension skills", image: "./english_class.png", rating: 4 },
+    { program: "Mathematics", duration: "Flexible", gain: "Master concepts from basic arithmetic to advanced algebra and geometry", image: "./Mathematics.png", rating: 4, slug: "mathematics" },
+    { program: "Science (KS1-KS3)", duration: "Flexible", gain: "Build curiosity across Biology, Chemistry, and Physics", image: "./Image 01.png", rating: 4, slug: "science-ks1-ks3" },
+    { program: "English Language", duration: "1 year", gain: "Complete grammar, vocabulary, reading, and comprehension skills", image: "./english_class.png", rating: 4, slug: "english-language" },
   ],
   specialized: [
-    { program: "Phonics Mastery", duration: "3 months", gain: "Decode words confidently and read fluently", image: "./Image 02.png", rating: 4 },
-    { program: "Creative Writing", duration: "40 weeks", gain: "Express ideas clearly and imaginatively", image: "./Image 03.png", rating: 4 },
-    { program: "Public Speaking", duration: "1 year", gain: "Present with confidence and poise", image: "./Image 04.png", rating: 4 },
+    { program: "Phonics Mastery", duration: "3 months", gain: "Decode words confidently and read fluently", image: "./Image 02.png", rating: 4, slug: "phonics-mastery" },
+    { program: "Creative Writing", duration: "40 weeks", gain: "Express ideas clearly and imaginatively", image: "./Image 03.png", rating: 4, slug: "creative-writing" },
+    { program: "Public Speaking", duration: "1 year", gain: "Present with confidence and poise", image: "./Image 04.png", rating: 4, slug: "public-speaking" },
   ],
   exam: [
-    { program: "SAT Preparation", duration: "1 year", gain: "Score higher and unlock university opportunities", image: "./kids_class.png", rating: 4 },
-    { program: "11+ Exam Preparation", duration: "1 year", gain: "Ace selective school entrance exams", image: "./IMG.png", rating: 4 },
+    { program: "SAT Preparation", duration: "1 year", gain: "Score higher and unlock university opportunities", image: "./kids_class.png", rating: 4, slug: "sat-preparation" },
+    { program: "11+ Exam Preparation", duration: "1 year", gain: "Ace selective school entrance exams", image: "./IMG.png", rating: 4, slug: "11-exam-preparation" },
   ],
 };
 
 export const ADULT_FALLBACK_COURSES: Record<AdultCourseCategory, LandingCourseItem[]> = {
   professional: [
-    { program: "Spoken English & Personality Development", duration: "9 months", gain: "Speak fluently, command attention, and lead with charisma", image: "./DemoImage.png", rating: 4 },
-    { program: "Business Communication", duration: "3 months", gain: "Write professional emails, reports, and presentations", image: "./Educators.png", rating: 4 },
-    { program: "Interview Preparation", duration: "3 months", gain: "Land your dream job with proven interview strategies", image: "./About.jpg", rating: 4 },
+    { program: "Spoken English & Personality Development", duration: "9 months", gain: "Speak fluently, command attention, and lead with charisma", image: "./DemoImage.png", rating: 4, slug: "spoken-english-personality-development" },
+    { program: "Business Communication", duration: "3 months", gain: "Write professional emails, reports, and presentations", image: "./Educators.png", rating: 4, slug: "business-communication" },
+    { program: "Interview Preparation", duration: "3 months", gain: "Land your dream job with proven interview strategies", image: "./About.jpg", rating: 4, slug: "interview-preparation" },
   ],
   academic: [
-    { program: "Advanced Mathematics", duration: "Flexible", gain: "Master calculus, statistics, and higher-level concepts", image: "./Mathematics.png", rating: 4 },
-    { program: "Science Subjects", duration: "Flexible", gain: "University-level support in Biology, Chemistry, Physics", image: "./Image 01.png", rating: 4 },
-    { program: "English Literature & Writing", duration: "Flexible", gain: "Critical analysis, essay writing, and academic communication", image: "./english_class.png", rating: 4 },
+    { program: "Advanced Mathematics", duration: "Flexible", gain: "Master calculus, statistics, and higher-level concepts", image: "./Mathematics.png", rating: 4, slug: "advanced-mathematics" },
+    { program: "Science Subjects", duration: "Flexible", gain: "University-level support in Biology, Chemistry, Physics", image: "./Image 01.png", rating: 4, slug: "science-subjects" },
+    { program: "English Literature & Writing", duration: "Flexible", gain: "Critical analysis, essay writing, and academic communication", image: "./english_class.png", rating: 4, slug: "english-literature-writing" },
   ],
 };
 
@@ -74,7 +94,10 @@ export function formatDuration(raw: string | null): string {
   return trimmed;
 }
 
-export function buildYoungCourseCatalog(courses: LmsLandingCourse[]) {
+export function buildYoungCourseCatalog(
+  courses: LmsLandingCourse[],
+  courseSlugLinks: { linkedCourseTitle: string; slug: string }[] = []
+) {
   const grouped: Record<YoungCourseCategory, LandingCourseItem[]> = {
     core: [],
     specialized: [],
@@ -91,6 +114,7 @@ export function buildYoungCourseCatalog(courses: LmsLandingCourse[]) {
       gain: course.description,
       image: course.thumbnail_url || "./Mathematics.png",
       rating: course.rating ?? 4,
+      slug: resolveCourseSlug(course.title, courseSlugLinks),
     });
   }
 
@@ -101,7 +125,10 @@ export function buildYoungCourseCatalog(courses: LmsLandingCourse[]) {
   };
 }
 
-export function buildAdultCourseCatalog(courses: LmsLandingCourse[]) {
+export function buildAdultCourseCatalog(
+  courses: LmsLandingCourse[],
+  courseSlugLinks: { linkedCourseTitle: string; slug: string }[] = []
+) {
   const grouped: Record<AdultCourseCategory, LandingCourseItem[]> = {
     professional: [],
     academic: [],
@@ -117,6 +144,7 @@ export function buildAdultCourseCatalog(courses: LmsLandingCourse[]) {
       gain: course.description,
       image: course.thumbnail_url || "./DemoImage.png",
       rating: course.rating ?? 4,
+      slug: resolveCourseSlug(course.title, courseSlugLinks),
     });
   }
 

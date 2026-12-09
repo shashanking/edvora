@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/src/lib/supabase/server";
 import { buildAdultCourseCatalog, buildYoungCourseCatalog, type LmsLandingCourse } from "@/src/lib/course-catalog";
+import { getCourseSlugLinks } from "@/src/lib/coursePage";
 import { sanityClient } from "@/src/lib/sanityClient";
 import { buildMetadata, SEO_PROJECTION, type SeoFields } from "@/src/lib/seo";
 import Navbar from "../components/core/NavBar";
@@ -59,9 +60,13 @@ const demoCardQuery = `*[_type == "demoCard"][0]{ heading, description, "imageUr
 
 // Fetches a Sanity singleton doc, returning null (so the component falls
 // back to its own default copy) if the CMS is unreachable or empty.
+// cache: "no-store" avoids a real bug: Next.js patches the global fetch
+// that @sanity/client uses and caches results indefinitely per exact
+// query, independent of the page's own `revalidate` — without this, a
+// content update made in Sanity could silently never show up here.
 async function fetchSanityDoc<T>(query: string): Promise<T | null> {
   try {
-    return await sanityClient.fetch(query);
+    return await sanityClient.fetch(query, {}, { cache: "no-store" });
   } catch {
     return null;
   }
@@ -77,15 +82,17 @@ export default async function Home() {
     .order("created_at", { ascending: false })) as { data: LmsLandingCourse[] | null };
 
   const catalogCourses = data ?? [];
-  const youngCourses = buildYoungCourseCatalog(catalogCourses);
-  const adultCourses = buildAdultCourseCatalog(catalogCourses);
 
-  const [heroContent, aboutContent, educatorsContent, demoContent] = await Promise.all([
+  const [heroContent, aboutContent, educatorsContent, demoContent, courseSlugLinks] = await Promise.all([
     fetchSanityDoc<HomeHeroContent>(heroQuery),
     fetchSanityDoc<AboutHomeContent>(aboutHomeQuery),
     fetchSanityDoc<OurEducatorsContent>(educatorsQuery),
     fetchSanityDoc<DemoCardContent>(demoCardQuery),
+    getCourseSlugLinks(),
   ]);
+
+  const youngCourses = buildYoungCourseCatalog(catalogCourses, courseSlugLinks);
+  const adultCourses = buildAdultCourseCatalog(catalogCourses, courseSlugLinks);
 
   return (
     <div >

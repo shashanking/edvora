@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import type { AdultCourseCategory, LandingCourseItem } from "@/src/lib/course-catalog";
-import { slugify } from "@/src/lib/course-catalog";
 
 const StarIcon = ({ filled }: { filled: boolean }) => (
   <svg width="24" height="25" viewBox="0 0 24 25" fill={filled ? "#EEBF18" : "none"} xmlns="http://www.w3.org/2000/svg">
@@ -13,7 +12,7 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
 
 const CourseCard = ({ item }: { item: LandingCourseItem }) => (
   <div className="bg-white/95 rounded-[24px] border-2 border-[#ffc83d5c] p-5 flex flex-col gap-4 w-full max-w-[501px] mx-auto hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 shadow-[0_20px_60px_rgba(224,168,0,0.18)]">
-    <Link href={`/courses/${slugify(item.program)}`} className="flex flex-col gap-4 flex-1">
+    <Link href={`/courses/${item.slug}`} className="flex flex-col gap-4 flex-1">
       {/* Image */}
       <div className="w-full h-[240px] bg-[#FFF3C4] rounded-[12px] overflow-hidden relative">
         <img loading="lazy" src={item.image} alt={item.program} className="w-full h-full object-cover" />

@@ -9,6 +9,7 @@ import PageHero from "@/src/components/core/PageHero";
 import LearnerIntro, { type LearnerHighlight } from "@/src/components/pages/LearnerIntro";
 import BlogFaqSection from "@/src/components/pages/BlogFaqSection";
 import Footer from "@/src/components/core/Footer";
+import Image from "next/image";
 import Link from "next/link";
 
 // No generateStaticParams here: this route also reads Supabase (via
@@ -92,6 +93,18 @@ export default async function CoursePage({ params }: PageProps) {
           heading={coursePage.title}
         />
         <div className="max-w-[820px] mx-auto px-4 md:px-6 py-12 md:py-16">
+          {coursePage.imageUrl ? (
+            <div className="rounded-[24px] overflow-hidden shadow-[0_20px_60px_rgba(15,60,180,0.15)] mb-8 md:mb-12 relative h-[260px] md:h-[420px]">
+              <Image
+                src={coursePage.imageUrl}
+                alt={coursePage.title}
+                fill
+                sizes="(max-width: 820px) 100vw, 820px"
+                className="object-cover"
+              />
+            </div>
+          ) : null}
+
           {coursePage.description ? (
             <p className="font-nunito text-[16px] md:text-[18px] text-[#17315F] leading-relaxed mb-8">
               {coursePage.description}

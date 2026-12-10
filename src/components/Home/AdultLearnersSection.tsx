@@ -42,9 +42,9 @@ const CourseCard = ({ item }: { item: LandingCourseItem }) => (
     </Link>
 
     {/* CTA */}
-    <a href="#contact" className="w-full h-[50px] bg-[#8A6500] hover:bg-[#6E5200] text-white font-poppins font-semibold text-[20px] leading-[30px] rounded-[66px] transition-all duration-300 flex items-center justify-center shadow-lg shadow-yellow-900/20">
+    <Link href="/register" className="w-full h-[50px] bg-[#8A6500] hover:bg-[#6E5200] text-white font-poppins font-semibold text-[20px] leading-[30px] rounded-[66px] transition-all duration-300 flex items-center justify-center shadow-lg shadow-yellow-900/20">
       Enroll Now!
-    </a>
+    </Link>
   </div>
 );
 

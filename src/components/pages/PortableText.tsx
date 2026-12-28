@@ -21,6 +21,47 @@ type Block = {
   level?: number;
   children?: Span[];
   markDefs?: MarkDef[];
+  // Present when _type === "table".
+  hasHeaderRow?: boolean;
+  rows?: { _key?: string; cells?: string[] }[];
+};
+
+const renderTable = (key: string, block: Block) => {
+  const rows = block.rows ?? [];
+  if (rows.length === 0) return null;
+  const [headerRow, ...bodyRows] = block.hasHeaderRow ? rows : [null, ...rows];
+
+  return (
+    <div key={key} className="my-6 overflow-x-auto">
+      <table className="w-full border-collapse text-left font-nunito text-[14px] md:text-[15px]">
+        {headerRow ? (
+          <thead>
+            <tr>
+              {(headerRow.cells ?? []).map((cell, i) => (
+                <th
+                  key={i}
+                  className="border border-[#0F3CB4]/15 bg-[#F0F4FF] px-3 md:px-4 py-2 md:py-3 font-poppins font-semibold text-[#082A6B]"
+                >
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        ) : null}
+        <tbody>
+          {bodyRows.map((row, rIdx) => (
+            <tr key={row?._key ?? rIdx}>
+              {(row?.cells ?? []).map((cell, cIdx) => (
+                <td key={cIdx} className="border border-[#0F3CB4]/15 px-3 md:px-4 py-2 md:py-3 text-[#2B2B2B]/90">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 };
 
 const renderSpans = (children: Span[] = [], markDefs: MarkDef[] = []) =>
@@ -83,6 +124,13 @@ const PortableText: React.FC<{ value?: Block[] }> = ({ value }) => {
 
   value.forEach((block, idx) => {
     const key = block._key ?? `b-${idx}`;
+
+    if (block._type === "table") {
+      flushList(`list-${idx}`);
+      out.push(renderTable(key, block));
+      return;
+    }
+
     if (block._type !== "block") return;
 
     const content = renderSpans(block.children, block.markDefs);

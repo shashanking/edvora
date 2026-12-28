@@ -45,15 +45,20 @@ const listFields = `
   author
 `;
 
+// cache: "no-store" on every call below avoids a real bug: Next.js patches
+// the global fetch that @sanity/client uses and caches results indefinitely
+// per exact query, independent of these pages' own `revalidate` — without
+// it, content edited in Sanity after a page was first built/served could
+// never show up again short of a fresh deploy.
 export async function getBlogPosts(): Promise<BlogListItem[]> {
   const query = `*[_type == "blog" && ${PUBLISHED} && noIndex != true]
     | order(date desc){${listFields}}`;
-  return (await sanityClient.fetch(query)) ?? [];
+  return (await sanityClient.fetch(query, {}, { cache: "no-store" })) ?? [];
 }
 
 export async function getBlogSlugs(): Promise<string[]> {
   const query = `*[_type == "blog" && defined(slug.current) && ${PUBLISHED}].slug.current`;
-  return (await sanityClient.fetch(query)) ?? [];
+  return (await sanityClient.fetch(query, {}, { cache: "no-store" })) ?? [];
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
@@ -72,5 +77,5 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
     ctaButtonText,
     ctaWhatsappNumber
   }`;
-  return (await sanityClient.fetch(query, { slug })) ?? null;
+  return (await sanityClient.fetch(query, { slug }, { cache: "no-store" })) ?? null;
 }

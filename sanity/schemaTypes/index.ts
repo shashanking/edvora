@@ -17,6 +17,7 @@ import { ourEducators } from "./ourEducators";
 import { overview } from "./overview";
 import { pricing } from "./pricing";
 import { resource } from "./resource";
+import { table } from "./table";
 import { testimonials } from "./testimonials";
 import { youngLearnersPage } from "./youngLearnersPage";
 
@@ -39,6 +40,7 @@ export const schemaTypes = [
     overview,
     pricing,
     resource,
+    table,
     testimonials,
     youngLearnersPage,
     adultLearnersPage,

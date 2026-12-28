@@ -68,7 +68,7 @@ export const blog = defineType({
             title: "Content",
             type: "array",
             group: "content",
-            of: [{type: "block"}]
+            of: [{ type: "block" }, { type: "table" }],
         }),
         defineField({
             name: "keyTakeaway",

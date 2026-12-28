@@ -142,16 +142,17 @@ const handlePrev = () => {
   const getDisplayedTestimonials = () => {
   const data = content?.card ?? FALL_BACK_CONTENT.card;
   const total = data.length;
+  if (total === 0) return [];
+
+  // Showing more slots than there are testimonials forces the same ones to
+  // repeat in the row — cap to what's actually available.
+  const effectiveVisible = Math.min(visibleTestimonials, total);
 
   const result = [];
 
-  for (let i = 0; i < visibleTestimonials; i++) {
+  for (let i = 0; i < effectiveVisible; i++) {
     const offset = i - centerSlot;
-    let index = currentIndex + offset;
-
-    // wrap around (optional). Remove this if you want stop at edges
-    if (index < 0) index += total;
-    if (index >= total) index -= total;
+    const index = ((currentIndex + offset) % total + total) % total;
 
     result.push({
       ...data[index],
